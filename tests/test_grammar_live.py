@@ -152,10 +152,17 @@ def _server_available():
         return False
 
 
-pytestmark = pytest.mark.skipif(
-    not _server_available(),
-    reason=f"oMLX server not reachable at {BASE_URL}",
-)
+# Extend, don't reassign: a plain `pytestmark = ...` here would drop the
+# slow/integration markers set at the top of the module, so these live tests
+# would no longer be deselected by pytest.ini's default
+# `-m "not slow and not integration"` and would run against whatever happens
+# to answer on BASE_URL.
+pytestmark += [
+    pytest.mark.skipif(
+        not _server_available(),
+        reason=f"oMLX server not reachable at {BASE_URL}",
+    )
+]
 
 
 # =========================================================================
